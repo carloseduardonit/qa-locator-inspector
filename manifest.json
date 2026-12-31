@@ -1,0 +1,32 @@
+{
+  "manifest_version": 2,
+  "name": "QA Locator Inspector",
+  "version": "1.0.0",
+  "description": "Inspecione elementos e gere seletores XPath, CSS e exemplos para Robot Framework, Selenium e Playwright.",
+  "permissions": ["activeTab", "tabs", "<all_urls>"],
+  "browser_action": {
+    "default_title": "QA Locator Inspector",
+    "default_icon": "icons/icon.svg"
+  },
+  "sidebar_action": {
+    "default_title": "QA Locator Inspector",
+    "default_panel": "sidebar.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "qa-locator-inspector@example.local",
+      "strict_min_version": "109.0"
+    }
+  }
+}
