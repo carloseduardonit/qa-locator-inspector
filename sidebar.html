@@ -1,52 +1,29 @@
 <!doctype html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="sidebar.css">
-    <title>QA Locator Inspector</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA Locator Inspector</title>
+<link rel="stylesheet" href="sidebar.css">
 </head>
-
 <body>
-    <header>
-        <h1>QA Locator Inspector</h1><button id="pick">Selecionar elemento</button>
-    </header>
-    <p class="hint">Clique em “Selecionar elemento” e depois no elemento da página.</p>
-    <div id="status">Aguardando seleção…</div>
-    <main id="result" hidden>
-        <h2 id="tag"></h2>
-        <section>
-            <h3>Seletores candidatos</h3>
-            <div id="selectors"></div>
-        </section>
-        <section>
-            <h3>Atributos HTML</h3>
-            <pre id="attrs"></pre>
-        </section>
-        <section>
-            <h3>Classes</h3>
-            <p id="classes"></p>
-            <p id="dynamic"></p>
-        </section>
-        <section>
-            <h3>Texto</h3>
-            <pre id="text"></pre>
-        </section>
-        <section>
-            <h3>HTML do elemento</h3>
-            <pre id="html"></pre>
-        </section>
-        <section>
-            <h3>Robot Framework — SeleniumLibrary</h3>
-            <pre id="selenium"></pre>
-        </section>
-        <section>
-            <h3>Robot Framework — Browser</h3>
-            <pre id="browser"></pre>
-        </section>
-    </main>
-    <script src="sidebar.js"></script>
+<header>
+  <h1>QA Locator Inspector 1.5</h1>
+  <button id="pick">Selecionar elemento</button>
+</header>
+<div id="status">Aguardando seleção…</div>
+<main id="result" hidden>
+  <section><h2 id="tag"></h2><p id="context"></p></section>
+  <section><h3>Seletores candidatos</h3><div id="selectors"></div></section>
+  <section><h3>Atributos HTML</h3><pre id="attrs"></pre></section>
+  <section><h3>Classes estáveis</h3><pre id="classes"></pre></section>
+  <section><h3>Classes potencialmente dinâmicas</h3><pre id="dynamic"></pre></section>
+  <section><h3>Tags filhas</h3><pre id="children"></pre></section>
+  <section><h3>Texto</h3><pre id="text"></pre></section>
+  <section><h3>HTML do elemento</h3><pre id="html"></pre></section>
+  <section><h3>Robot Framework — SeleniumLibrary</h3><pre id="selenium"></pre><button id="copySelenium">Copiar código</button></section>
+  <section><h3>Robot Framework — Browser</h3><pre id="browserCode"></pre><button id="copyBrowser">Copiar código</button></section>
+</main>
+<script src="sidebar.js"></script>
 </body>
-
 </html>

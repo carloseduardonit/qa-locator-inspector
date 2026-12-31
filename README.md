@@ -1,40 +1,36 @@
-# QA Locator Inspector — 1.3.0
+# QA Locator Inspector — 1.5.0
 
-Extensão Firefox para inspecionar elementos HTML e sugerir seletores para QA.
+Extensão Firefox para inspeção visual de tags HTML e geração de seletores para automação QA.
 
 ## Recursos
 
-- Seleção visual de um elemento na página.
-- Exibe a tag HTML, atributos, classes, texto e `outerHTML`.
-- Sugere CSS e XPath com contagem de correspondências.
-- Prioriza atributos semânticos e de teste: `data-testid`, `data-test`, `data-qa`, `data-cy`, `id`, `name`, `aria-label`, `title`, `placeholder` e `componentkey`.
-- Sinaliza classes com aparência potencialmente dinâmica (heurística; não é uma garantia).
-- Gera exemplos iniciais para Robot Framework SeleniumLibrary e Browser.
-- Mantém XPath absoluto apenas como último recurso.
+- Seleção visual de elementos HTML no frame principal.
+- Exibição de tag, atributos, classes, texto, elementos pai/filhos e outerHTML.
+- Candidatos CSS e XPath com contagem de correspondências.
+- Priorização de `data-testid`, `data-test`, `data-qa`, `data-cy`, `componentkey`, `id`, `name` e atributos semânticos.
+- Sinalização heurística de classes potencialmente dinâmicas.
+- Seletores estruturais com `nth-of-type` apenas como fallback.
+- Snippets iniciais para Robot Framework SeleniumLibrary e Browser.
+- Botões para copiar seletores e snippets.
 
-## Instalação temporária no Firefox
-
-1. Extraia o ZIP em uma pasta.
+## Instalação temporária
+1. Extraia o ZIP.
 2. Abra `about:debugging#/runtime/this-firefox`.
 3. Clique em **Carregar extensão temporária…**.
-4. Selecione o arquivo `manifest.json` da pasta extraída.
-5. Abra uma página comum e clique no ícone da extensão.
-
-A instalação temporária pode ser removida quando o Firefox for reiniciado.
+4. Selecione `manifest.json`.
+5. Abra uma página web e clique no ícone da extensão.
 
 ## Uso
+1. Abra o painel da extensão.
+2. Clique em **Selecionar elemento**.
+3. Clique no elemento desejado na página.
+4. Avalie a contagem de correspondências.
+5. Prefira seletores únicos baseados em atributos estáveis.
 
-1. Clique no ícone da extensão para abrir o painel lateral e iniciar a seleção.
-2. Clique no elemento HTML desejado.
-3. Confira a contagem de correspondências de cada seletor.
-4. Prefira seletores únicos e baseados em atributos estáveis.
-5. Use **Copiar seletor** para copiar a expressão.
-
-## Observações e limitações
-
-- A detecção de classes dinâmicas é heurística. Valide os seletores em diferentes carregamentos e estados da aplicação.
-- A extensão inspeciona o documento/frame em que o elemento foi selecionado. Iframes de origem diferente podem ter restrições do navegador.
-- Shadow DOM fechado não é acessível; Shadow DOM aberto pode exigir inspeção específica.
-- Páginas internas do Firefox (`about:`), páginas protegidas e algumas páginas especiais não permitem injeção de scripts.
-- Os snippets são exemplos iniciais; confirme a sintaxe e o contexto do seu projeto antes de incorporar aos testes.
+## Limitações
+- A classificação de classes dinâmicas é heurística, não uma garantia.
+- A inspeção de XPath em Shadow DOM não é suportada por XPath nativo.
+- Iframes de origem diferente podem ter restrições do navegador.
+- Páginas internas do Firefox e páginas protegidas não permitem injeção.
+- Os snippets devem ser validados no contexto do projeto.
 - A extensão não executa testes nem garante estabilidade futura dos seletores.
