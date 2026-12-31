@@ -1,29 +1,52 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QA Locator Inspector</title>
-<link rel="stylesheet" href="sidebar.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="sidebar.css">
+  <title>QA Locator Inspector</title>
 </head>
 <body>
-<header>
-  <h1>QA Locator Inspector 1.5</h1>
-  <button id="pick">Selecionar elemento</button>
-</header>
-<div id="status">Aguardando seleção…</div>
-<main id="result" hidden>
-  <section><h2 id="tag"></h2><p id="context"></p></section>
-  <section><h3>Seletores candidatos</h3><div id="selectors"></div></section>
-  <section><h3>Atributos HTML</h3><pre id="attrs"></pre></section>
-  <section><h3>Classes estáveis</h3><pre id="classes"></pre></section>
-  <section><h3>Classes potencialmente dinâmicas</h3><pre id="dynamic"></pre></section>
-  <section><h3>Tags filhas</h3><pre id="children"></pre></section>
-  <section><h3>Texto</h3><pre id="text"></pre></section>
-  <section><h3>HTML do elemento</h3><pre id="html"></pre></section>
-  <section><h3>Robot Framework — SeleniumLibrary</h3><pre id="selenium"></pre><button id="copySelenium">Copiar código</button></section>
-  <section><h3>Robot Framework — Browser</h3><pre id="browserCode"></pre><button id="copyBrowser">Copiar código</button></section>
-</main>
-<script src="sidebar.js"></script>
+  <header id="fixedHeader">
+    <h1>QA Locator Inspector 1.5</h1>
+    <button id="pick" type="button">Selecionar elemento</button>
+  </header>
+
+  <div id="status" role="status" aria-live="polite">
+    Aguardando seleção…
+  </div>
+
+  <section id="frameworkPanel" aria-labelledby="frameworkTitle">
+    <h3 id="frameworkTitle">Framework</h3>
+    <select id="framework" aria-label="Selecionar framework">
+      <option value="seleniumlibrary">Robot Framework — SeleniumLibrary</option>
+      <option value="robotbrowser">Robot Framework — Browser</option>
+      <option value="cypress">Cypress</option>
+      <option value="playwright-js">Playwright — JavaScript</option>
+      <option value="playwright-python">Playwright — Python</option>
+      <option value="selenium-python">Selenium WebDriver — Python</option>
+      <option value="selenium-java">Selenium WebDriver — Java</option>
+      <option value="webdriverio">WebdriverIO</option>
+      <option value="puppeteer">Puppeteer</option>
+      <option value="appium-web">Appium — contexto Web</option>
+    </select>
+  </section>
+
+  <main id="result" hidden>
+    <section><h2 id="tag"></h2><p id="summary"></p></section>
+    <section>
+      <h3>Snippet gerado</h3>
+      <pre id="snippet"></pre>
+      <button id="copySnippet" type="button">Copiar snippet</button>
+    </section>
+    <section><h3>Seletores candidatos</h3><div id="selectors"></div></section>
+    <section><h3>Atributos HTML</h3><pre id="attrs"></pre></section>
+    <section><h3>Classes</h3><p id="classes"></p><p id="dynamic"></p></section>
+    <section><h3>Hierarquia</h3><pre id="hierarchy"></pre></section>
+    <section><h3>Texto</h3><pre id="text"></pre></section>
+    <section><h3>HTML do elemento</h3><pre id="html"></pre></section>
+  </main>
+
+  <script src="sidebar.js"></script>
 </body>
 </html>

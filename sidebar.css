@@ -1,111 +1,150 @@
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 html,
 body {
-    height: 100%;
-    margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
 }
 
 body {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 12px;
-    color: #202124;
-    background: #fff;
-    font: 13px system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px;
+  color: #202124;
+  background: #fff;
+  font: 13px system-ui, sans-serif;
 }
 
-header {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    flex-shrink: 0;
+/* Elementos fixos: título, botão, status e framework. */
+#fixedHeader,
+#status,
+#frameworkPanel {
+  flex: 0 0 auto;
+}
+
+#fixedHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
 }
 
 h1 {
-    font-size: 17px;
-    margin: 0;
-}
-
-button {
-    width: 100%;
-    border: 0;
-    border-radius: 6px;
-    padding: 8px 10px;
-    background: #2457a7;
-    color: white;
-    cursor: pointer;
-}
-
-#status {
-    flex-shrink: 0;
-    padding: 10px;
-    background: #f1f2f4;
-    border-radius: 6px;
-    margin: 10px 0;
-}
-
-#result {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-}
-
-#result[hidden] {
-    display: none;
-}
-
-section {
-    border-top: 1px solid #eee;
-    padding: 8px 0;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
 }
 
 h2 {
-    font-size: 15px;
-    margin: 4px 0;
+  margin: 4px 0;
+  font-size: 15px;
 }
 
 h3 {
-    font-size: 13px;
-    margin: 14px 0 6px;
+  margin: 8px 0 6px;
+  font-size: 13px;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #2457a7;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d498e;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid #e67e22;
+  outline-offset: 2px;
+}
+
+#status {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: #f1f2f4;
+  line-height: 1.4;
+}
+
+#frameworkPanel {
+  padding: 0 0 10px;
+  border-bottom: 1px solid #eee;
+}
+
+#frameworkPanel h3 {
+  margin-top: 0;
 }
 
 select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    background: white;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #fff;
+  color: #202124;
 }
 
-pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    background: #f4f5f7;
-    padding: 8px;
-    border-radius: 5px;
-    max-height: 260px;
-    overflow: auto;
+#result {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#result[hidden] {
+  display: none;
+}
+
+#result section {
+  padding: 8px 0;
+  border-top: 1px solid #eee;
 }
 
 .candidate {
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    padding: 8px;
-    margin: 7px 0;
-    overflow-wrap: anywhere;
+  margin: 7px 0;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
 }
 
 .candidate strong,
 .candidate small {
-    display: block;
+  display: block;
 }
 
 .candidate small {
-    color: #555;
-    margin-top: 4px;
+  margin-top: 4px;
+  color: #555;
+}
+
+.candidate button {
+  width: auto;
+  margin-top: 6px;
+  padding: 5px 8px;
+}
+
+pre {
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 5px;
+  background: #f4f5f7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
