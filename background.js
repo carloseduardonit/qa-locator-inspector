@@ -1,7 +1,12 @@
-async function activeTab(){const [t]=await browser.tabs.query({active:true,currentWindow:true});return t}
-async function sendFrames(tabId,msg){let frames=[{frameId:0}];try{frames=await browser.webNavigation.getAllFrames({tabId})||frames}catch(e){}const r=await Promise.allSettled(frames.map(f=>browser.tabs.sendMessage(tabId,msg,{frameId:f.frameId})));return r.some(x=>x.status==="fulfilled")}
-browser.browserAction.onClicked.addListener(()=>browser.sidebarAction.open());
-browser.runtime.onMessage.addListener((m,s)=>{
- if(m?.type==="QLI_START_PICKER"||m?.type==="QLI_STOP_PICKER")return activeTab().then(async t=>t?.id?({ok:await sendFrames(t.id,m)}):({ok:false,error:"Aba ativa não encontrada."}));
- if(m?.type==="QLI_ELEMENT_SELECTED"||m?.type==="QLI_PICKER_CANCELLED")return browser.runtime.sendMessage({type:m.type,data:m.data||null,frameUrl:s?.url||"",frameId:s?.frameId??0}).catch(()=>undefined);
+const sidebar = browser.sidebarAction;
+browser.browserAction.onClicked.addListener(async () => {
+  try { await sidebar.open(); } catch (e) { }
+  const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+  if (tabs[0]) browser.tabs.sendMessage(tabs[0].id, { type: "QLI_START_PICKER" }).catch(() => { });
+});
+browser.runtime.onMessage.addListener(async (msg, sender) => {
+  if (msg && msg.type === "QLI_ELEMENT_SELECTED") {
+    await browser.storage.local.set({ lastInspection: msg.data, sourceTabId: sender.tab ? sender.tab.id : null });
+    browser.runtime.sendMessage({ type: "QLI_INSPECTION_UPDATED", data: msg.data }).catch(() => { });
+  }
 });

@@ -1,17 +1,33 @@
-const $=id=>document.getElementById(id);let data=null,snippets=[];
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function copy(value,button){try{await navigator.clipboard.writeText(value);const old=button.textContent;button.textContent="Copiado";setTimeout(()=>button.textContent=old,1000)}catch(e){$("status").textContent="Cópia indisponível; selecione o texto manualmente."}}
-function snippetList(){if(!data)return[];const xp=data.candidates.find(c=>c.type==="xpath"&&c.unique&&c.note!=="XPath absoluto — frágil")?.selector||data.absoluteXPath;const css=data.candidates.find(c=>c.type==="css"&&c.unique)?.selector||data.absoluteXPath;let a=[];
-if(["both","selenium"].includes($("framework").value))a.push({title:"Robot Framework · SeleniumLibrary",code:`*** Settings ***\nLibrary    SeleniumLibrary\n\n*** Test Cases ***\nValidar elemento\n    Page Should Contain Element    xpath:${xp}`});
-if(["both","browser"].includes($("framework").value))a.push({title:"Robot Framework · Browser",code:`*** Settings ***\nLibrary    Browser\n\n*** Test Cases ***\nValidar elemento\n    Get Element States    ${css}    contains    visible`});
-if(["both","python"].includes($("framework").value)){a.push({title:"Python · Selenium",code:`element = driver.find_element(By.XPATH, ${JSON.stringify(xp)})`});a.push({title:"Python · Playwright",code:`element = page.locator(${JSON.stringify(css)})\nassert element.count() == 1`})}return a}
-function renderSnippets(){snippets=snippetList();$("snippets").innerHTML=snippets.map((s,i)=>`<div class="snippet"><strong>${esc(s.title)}</strong><button class="copy" data-snippet="${i}">Copiar</button><pre>${esc(s.code)}</pre></div>`).join("");$("snippets").querySelectorAll("[data-snippet]").forEach(b=>b.onclick=()=>copy(snippets[+b.dataset.snippet].code,b))}
-function render(d,url,frame){data=d;$("empty").hidden=true;$("results").hidden=false;$("tag").textContent=`<${d.tag}>`;const rows=[["ID",d.id],["Name",d.name],["Role",d.role],["ARIA",d.aria],["Test ID",d.testId]];$("metadata").innerHTML=rows.filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")||"<dt>—</dt><dd>Sem atributos.</dd>";$("preview").textContent=d.text||"Sem texto";$("context").textContent=`${d.framePath} · ${d.rootType} · frame ${frame??0} ${url||""}`;
-const risk=d.classInfo.classRisk;$("risk").textContent=risk==="high"?"RISCO ALTO":risk==="medium"?"RISCO MÉDIO":risk==="low"?"RISCO BAIXO":"SEM CLASSES";$("risk").className=risk==="high"?"high":risk==="medium"?"medium":"";
-$("warnings").innerHTML=d.warnings.length?d.warnings.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join(""):'<div class="ok">Nenhum sinal óbvio de instabilidade.</div>';$("classes").textContent=`Classes: ${d.classInfo.classes.join(" ")||"nenhuma"} | Geradas: ${d.classInfo.generatedClasses.join(" ")||"nenhuma"} | Estáveis: ${d.classInfo.stableClasses.join(" ")||"nenhuma"}`;
-$("selectors").innerHTML=d.candidates.map((c,i)=>`<div class="selector"><div class="selhead"><span>${c.type.toUpperCase()} ${d.recommended===c?"★ recomendado":""}</span><span class="count ${c.count===1?"":c.count>1?"warn":"bad"}">${c.count} correspondência(s)</span></div><code>${esc(c.selector)}</code><div class="note">${esc(c.note)}</div><button class="copy" data-candidate="${i}">Copiar</button></div>`).join("");
-$("selectors").querySelectorAll("[data-candidate]").forEach(b=>b.onclick=()=>copy(d.candidates[+b.dataset.candidate].selector,b));$("attributes").textContent=JSON.stringify(d.attributes,null,2);renderSnippets()}
-$("pick").onclick=async()=>{const r=await browser.runtime.sendMessage({type:"QLI_START_PICKER"});if(r?.ok){$("pick").disabled=true;$("stop").disabled=false;$("status").textContent="Clique no elemento. Esc cancela."}else $("status").textContent=r?.error||"Não foi possível iniciar; recarregue a página."};
-$("stop").onclick=async()=>{await browser.runtime.sendMessage({type:"QLI_STOP_PICKER"});$("pick").disabled=false;$("stop").disabled=true;$("status").textContent="Seleção cancelada."};
-$("framework").onchange=renderSnippets;$("copy-attrs").onclick=e=>data&&copy(JSON.stringify(data.attributes,null,2),e.currentTarget);
-browser.runtime.onMessage.addListener(m=>{if(m?.type==="QLI_ELEMENT_SELECTED"){ $("pick").disabled=false;$("stop").disabled=true;render(m.data,m.frameUrl,m.frameId);$("status").textContent="Análise concluída. Prefira um locator único e estável."}if(m?.type==="QLI_PICKER_CANCELLED"){$("pick").disabled=false;$("stop").disabled=true;$("status").textContent="Seleção cancelada."}});
+const $ = id => document.getElementById(id);
+function render(d) {
+  $("status").textContent = "Elemento inspecionado.";
+  $("result").hidden = false;
+  $("tag").textContent = "<" + d.tag + ">";
+  $("selectors").innerHTML = "";
+  d.candidates.forEach(c => {
+    const div = document.createElement("div"); div.className = "candidate";
+    const strong = document.createElement("strong"); strong.textContent = `${c.kind} — ${c.matches} correspondência(s)`;
+    const code = document.createElement("div"); code.textContent = c.selector;
+    const small = document.createElement("small"); small.textContent = c.value || "";
+    const btn = document.createElement("button"); btn.textContent = "Copiar seletor";
+    btn.onclick = () => navigator.clipboard.writeText(c.selector);
+    div.append(strong, code, small, btn); $("selectors").append(div);
+  });
+  $("attrs").textContent = JSON.stringify(d.attributes, null, 2);
+  $("classes").textContent = d.classes.join(" ");
+  $("dynamic").textContent = d.dynamicClasses.length ? "Classes possivelmente dinâmicas: " + d.dynamicClasses.join(" ") : "Nenhuma classe suspeita detectada.";
+  $("text").textContent = d.text || "(sem texto)";
+  $("html").textContent = d.outerHTML;
+  const best = d.candidates.find(c => c.matches === 1) || d.candidates[0];
+  const loc = best ? best.selector : "SELETOR_AQUI";
+  const type = best && best.kind === "XPath" ? "xpath=" : "css=";
+  $("selenium").textContent = `*** Test Cases ***\nInspecionar elemento\n    Wait Until Element Is Visible    ${type}${loc}\n`;
+  $("browser").textContent = `*** Test Cases ***\nInspecionar elemento\n    Wait For Elements State    ${type}${loc}    visible\n`;
+}
+$("pick").addEventListener("click", async () => {
+  $("status").textContent = "Ative a página e clique no elemento desejado.";
+  const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+  if (tabs[0]) browser.tabs.sendMessage(tabs[0].id, { type: "QLI_START_PICKER" }).catch(() => { $("status").textContent = "Não foi possível iniciar. Recarregue a página e tente novamente."; });
+});
+browser.runtime.onMessage.addListener(msg => { if (msg && msg.type === "QLI_INSPECTION_UPDATED") render(msg.data); });
+browser.storage.local.get("lastInspection").then(r => { if (r.lastInspection) render(r.lastInspection); });
