@@ -8,13 +8,22 @@
 </head>
 <body>
   <header id="fixedHeader">
-    <h1>QA Locator Inspector 1.5</h1>
+    <h1>QA Locator Inspector 1.5.2</h1>
     <button id="pick" type="button">Selecionar elemento</button>
   </header>
 
-  <div id="status" role="status" aria-live="polite">
-    Aguardando seleção…
-  </div>
+  <div id="status" role="status" aria-live="polite">Aguardando seleção…</div>
+
+  <section id="searchPanel" aria-labelledby="searchTitle">
+    <h3 id="searchTitle">Buscar elemento <kbd>Ctrl+F</kbd></h3>
+    <div class="searchRow">
+      <input id="elementSearch" type="search" autocomplete="off"
+        placeholder="Texto, tag, id, classe ou css:..." aria-label="Pesquisar elementos HTML">
+      <button id="searchButton" type="button">Buscar</button>
+    </div>
+    <div id="searchSummary" role="status" aria-live="polite">Pesquise elementos da página pelo texto ou atributos.</div>
+    <div id="searchResults" aria-label="Resultados da pesquisa"></div>
+  </section>
 
   <section id="frameworkPanel" aria-labelledby="frameworkTitle">
     <h3 id="frameworkTitle">Framework</h3>

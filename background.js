@@ -9,6 +9,14 @@ browser.browserAction.onClicked.addListener(async () => {
 });
 
 browser.runtime.onMessage.addListener((msg, sender) => {
+  if (msg?.type === "QLI_OPEN_SEARCH") {
+    browser.storage.local.set({focusElementSearch: true})
+      .then(() => sidebar.open())
+      .then(() => browser.runtime.sendMessage({type: "QLI_FOCUS_SEARCH"}).catch(() => {}))
+      .catch(() => {});
+    return;
+  }
+
   if (msg?.type === "QLI_ELEMENT_SELECTED") {
     browser.storage.local.set({
       lastInspection: msg.data,

@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "QA Locator Inspector",
-  "version": "1.5.1",
-  "description": "Inspeciona elementos HTML e gera seletores e snippets para frameworks de automação QA.",
+  "version": "1.5.2",
+  "description": "Inspeciona, pesquisa elementos HTML e gera seletores e snippets para automação QA.",
   "permissions": [
     "activeTab",
     "tabs",
