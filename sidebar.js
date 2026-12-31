@@ -1,101 +1,17 @@
-const $ = (id) => document.getElementById(id);
-let currentData = null;
-
-function setStatus(message) { $("status").textContent = message; }
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-async function copyText(value, button) {
-  try {
-    await navigator.clipboard.writeText(value);
-    const old = button.textContent;
-    button.textContent = "Copiado!";
-    setTimeout(() => button.textContent = old, 1200);
-  } catch { setStatus("Não foi possível copiar automaticamente. Selecione e copie o conteúdo."); }
-}
-function uniqueLabel(count) {
-  if (count === 1) return ["Único", "count"];
-  if (count > 1) return [`${count} correspondências`, "count warn"];
-  return ["Não encontrado / inválido", "count bad"];
-}
-function renderSelector(name, value, count) {
-  const [label, cls] = uniqueLabel(count);
-  return `<div class="selector"><div class="selector-head"><span class="selector-name">${escapeHtml(name)}</span><span class="${cls}">${label}</span></div><code>${escapeHtml(value)}</code><div class="copy-row"><button class="copy" data-copy="${encodeURIComponent(value)}">Copiar</button></div></div>`;
-}
-function robotSnippets(data, framework) {
-  const xpath = data.xpath;
-  const css = data.css;
-  const lines = [];
-  if (framework === "both" || framework === "selenium") {
-    lines.push({title:"Robot Framework · SeleniumLibrary", code:`*** Settings ***\nLibrary    SeleniumLibrary\n\n*** Test Cases ***\nValidar elemento\n    Page Should Contain Element    xpath:${xpath}`});
-  }
-  if (framework === "both" || framework === "browser") {
-    lines.push({title:"Robot Framework · Browser", code:`*** Settings ***\nLibrary    Browser\n\n*** Test Cases ***\nValidar elemento\n    Get Element States    ${css}    contains    visible`});
-  }
-  if (framework === "python") {
-    lines.push({title:"Python · Selenium", code:`element = driver.find_element(By.XPATH, ${JSON.stringify(xpath)})`});
-    lines.push({title:"Python · Playwright", code:`element = page.locator(${JSON.stringify(css)})\nassert element.count() == 1`});
-  }
-  if (framework === "both") {
-    lines.push({title:"Python · Selenium", code:`element = driver.find_element(By.XPATH, ${JSON.stringify(xpath)})`});
-    lines.push({title:"Python · Playwright", code:`element = page.locator(${JSON.stringify(css)})\nassert element.count() == 1`});
-  }
-  return lines;
-}
-function render(data) {
-  currentData = data;
-  $("empty").hidden = true;
-  $("results").hidden = false;
-  $("tag").textContent = `<${data.tag}>`;
-  const rows = [["ID",data.id],["Name",data.name],["Role",data.role],["ARIA",data.aria],["Test ID",data.testId]];
-  $("metadata").innerHTML = rows.filter(x => x[1]).map(([k,v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("") || "<dt>—</dt><dd>Sem atributos identificadores.</dd>";
-  $("text-preview").textContent = data.text ? `Texto: ${data.text}` : "Sem texto visível.";
-  $("selectors").innerHTML =
-    renderSelector("XPath relativo / absoluto", data.xpath, data.xpathCount) +
-    renderSelector("CSS Selector", data.css, data.cssCount);
-  $("attributes").textContent = JSON.stringify(data.attributes, null, 2);
-  renderSnippets();
-}
-function renderSnippets() {
-  if (!currentData) return;
-  $("snippets").innerHTML = robotSnippets(currentData, $("framework").value).map((s,i) =>
-    `<div class="snippet"><strong>${escapeHtml(s.title)}</strong><button class="copy" data-snippet="${i}">Copiar</button><pre>${escapeHtml(s.code)}</pre></div>`
-  ).join("");
-  $("snippets").querySelectorAll("[data-snippet]").forEach(button => {
-    button.addEventListener("click", () => {
-      const snippet = robotSnippets(currentData, $("framework").value)[Number(button.dataset.snippet)];
-      copyText(snippet.code, button);
-    });
-  });
-}
-$("pick").addEventListener("click", async () => {
-  const result = await browser.runtime.sendMessage({type:"QLI_START_PICKER"});
-  if (result?.ok) {
-    $("pick").disabled = true; $("stop").disabled = false;
-    setStatus("Passe o cursor sobre o elemento e clique. Pressione Esc para cancelar.");
-  } else setStatus(result?.error || "Não foi possível iniciar a seleção. Recarregue a página.");
-});
-$("stop").addEventListener("click", async () => {
-  await browser.runtime.sendMessage({type:"QLI_STOP_PICKER"});
-  $("pick").disabled = false; $("stop").disabled = true;
-  setStatus("Seleção cancelada.");
-});
-$("framework").addEventListener("change", renderSnippets);
-$("selectors").addEventListener("click", event => {
-  const button = event.target.closest("[data-copy]");
-  if (button) copyText(decodeURIComponent(button.dataset.copy), button);
-});
-$("copy-attrs").addEventListener("click", event => {
-  if (currentData) copyText(JSON.stringify(currentData.attributes, null, 2), event.currentTarget);
-});
-browser.runtime.onMessage.addListener(message => {
-  if (message?.type === "QLI_ELEMENT_SELECTED") {
-    $("pick").disabled = false; $("stop").disabled = true;
-    render(message.data);
-    setStatus("Elemento inspecionado. Confira a unicidade antes de usar em testes.");
-  }
-  if (message?.type === "QLI_PICKER_CANCELLED") {
-    $("pick").disabled = false; $("stop").disabled = true;
-    setStatus("Seleção cancelada.");
-  }
-});
+const $=id=>document.getElementById(id);let data=null,snippets=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function copy(value,button){try{await navigator.clipboard.writeText(value);const old=button.textContent;button.textContent="Copiado";setTimeout(()=>button.textContent=old,1000)}catch(e){$("status").textContent="Cópia indisponível; selecione o texto manualmente."}}
+function snippetList(){if(!data)return[];const xp=data.candidates.find(c=>c.type==="xpath"&&c.unique&&c.note!=="XPath absoluto — frágil")?.selector||data.absoluteXPath;const css=data.candidates.find(c=>c.type==="css"&&c.unique)?.selector||data.absoluteXPath;let a=[];
+if(["both","selenium"].includes($("framework").value))a.push({title:"Robot Framework · SeleniumLibrary",code:`*** Settings ***\nLibrary    SeleniumLibrary\n\n*** Test Cases ***\nValidar elemento\n    Page Should Contain Element    xpath:${xp}`});
+if(["both","browser"].includes($("framework").value))a.push({title:"Robot Framework · Browser",code:`*** Settings ***\nLibrary    Browser\n\n*** Test Cases ***\nValidar elemento\n    Get Element States    ${css}    contains    visible`});
+if(["both","python"].includes($("framework").value)){a.push({title:"Python · Selenium",code:`element = driver.find_element(By.XPATH, ${JSON.stringify(xp)})`});a.push({title:"Python · Playwright",code:`element = page.locator(${JSON.stringify(css)})\nassert element.count() == 1`})}return a}
+function renderSnippets(){snippets=snippetList();$("snippets").innerHTML=snippets.map((s,i)=>`<div class="snippet"><strong>${esc(s.title)}</strong><button class="copy" data-snippet="${i}">Copiar</button><pre>${esc(s.code)}</pre></div>`).join("");$("snippets").querySelectorAll("[data-snippet]").forEach(b=>b.onclick=()=>copy(snippets[+b.dataset.snippet].code,b))}
+function render(d,url,frame){data=d;$("empty").hidden=true;$("results").hidden=false;$("tag").textContent=`<${d.tag}>`;const rows=[["ID",d.id],["Name",d.name],["Role",d.role],["ARIA",d.aria],["Test ID",d.testId]];$("metadata").innerHTML=rows.filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")||"<dt>—</dt><dd>Sem atributos.</dd>";$("preview").textContent=d.text||"Sem texto";$("context").textContent=`${d.framePath} · ${d.rootType} · frame ${frame??0} ${url||""}`;
+const risk=d.classInfo.classRisk;$("risk").textContent=risk==="high"?"RISCO ALTO":risk==="medium"?"RISCO MÉDIO":risk==="low"?"RISCO BAIXO":"SEM CLASSES";$("risk").className=risk==="high"?"high":risk==="medium"?"medium":"";
+$("warnings").innerHTML=d.warnings.length?d.warnings.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join(""):'<div class="ok">Nenhum sinal óbvio de instabilidade.</div>';$("classes").textContent=`Classes: ${d.classInfo.classes.join(" ")||"nenhuma"} | Geradas: ${d.classInfo.generatedClasses.join(" ")||"nenhuma"} | Estáveis: ${d.classInfo.stableClasses.join(" ")||"nenhuma"}`;
+$("selectors").innerHTML=d.candidates.map((c,i)=>`<div class="selector"><div class="selhead"><span>${c.type.toUpperCase()} ${d.recommended===c?"★ recomendado":""}</span><span class="count ${c.count===1?"":c.count>1?"warn":"bad"}">${c.count} correspondência(s)</span></div><code>${esc(c.selector)}</code><div class="note">${esc(c.note)}</div><button class="copy" data-candidate="${i}">Copiar</button></div>`).join("");
+$("selectors").querySelectorAll("[data-candidate]").forEach(b=>b.onclick=()=>copy(d.candidates[+b.dataset.candidate].selector,b));$("attributes").textContent=JSON.stringify(d.attributes,null,2);renderSnippets()}
+$("pick").onclick=async()=>{const r=await browser.runtime.sendMessage({type:"QLI_START_PICKER"});if(r?.ok){$("pick").disabled=true;$("stop").disabled=false;$("status").textContent="Clique no elemento. Esc cancela."}else $("status").textContent=r?.error||"Não foi possível iniciar; recarregue a página."};
+$("stop").onclick=async()=>{await browser.runtime.sendMessage({type:"QLI_STOP_PICKER"});$("pick").disabled=false;$("stop").disabled=true;$("status").textContent="Seleção cancelada."};
+$("framework").onchange=renderSnippets;$("copy-attrs").onclick=e=>data&&copy(JSON.stringify(data.attributes,null,2),e.currentTarget);
+browser.runtime.onMessage.addListener(m=>{if(m?.type==="QLI_ELEMENT_SELECTED"){ $("pick").disabled=false;$("stop").disabled=true;render(m.data,m.frameUrl,m.frameId);$("status").textContent="Análise concluída. Prefira um locator único e estável."}if(m?.type==="QLI_PICKER_CANCELLED"){$("pick").disabled=false;$("stop").disabled=true;$("status").textContent="Seleção cancelada."}});

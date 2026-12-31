@@ -1,61 +1,11 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>QA Locator Inspector</title>
-  <link rel="stylesheet" href="sidebar.css">
-</head>
-<body>
-  <header>
-    <div class="brand-mark">⌖</div>
-    <div><h1>QA Locator Inspector</h1><p>Inspeção de elementos para automação</p></div>
-  </header>
-
-  <main>
-    <section class="toolbar">
-      <button id="pick" class="primary">Selecionar elemento na página</button>
-      <button id="stop" class="secondary" disabled>Cancelar seleção</button>
-      <p id="status" class="status" aria-live="polite">Pronto. Abra uma página e selecione um elemento.</p>
-    </section>
-
-    <section id="empty" class="empty">
-      <div class="empty-icon">⌖</div>
-      <strong>Nenhum elemento selecionado</strong>
-      <span>Clique em “Selecionar elemento na página” e depois no elemento que deseja inspecionar.</span>
-    </section>
-
-    <div id="results" hidden>
-      <section class="card">
-        <div class="section-heading"><h2>Elemento selecionado</h2><span id="tag" class="tag">—</span></div>
-        <dl id="metadata" class="metadata"></dl>
-        <div class="text-preview" id="text-preview"></div>
-      </section>
-
-      <section class="card">
-        <div class="section-heading"><h2>Seletores</h2><span class="hint">unicidade validada</span></div>
-        <div id="selectors"></div>
-      </section>
-
-      <section class="card">
-        <div class="section-heading"><h2>Código de automação</h2></div>
-        <label for="framework">Framework</label>
-        <select id="framework">
-          <option value="both">Robot Selenium + Robot Browser</option>
-          <option value="selenium">Robot Framework + SeleniumLibrary</option>
-          <option value="browser">Robot Framework + Browser</option>
-          <option value="python">Python Selenium + Playwright</option>
-        </select>
-        <div id="snippets"></div>
-      </section>
-
-      <section class="card">
-        <div class="section-heading"><h2>Atributos HTML</h2><button id="copy-attrs" class="text-button">Copiar JSON</button></div>
-        <pre id="attributes"></pre>
-      </section>
-    </div>
-    <footer>QA Locator Inspector · 1.0.0 · Os dados são processados localmente.</footer>
-  </main>
-  <script src="sidebar.js"></script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QA Locator Inspector</title><link rel="stylesheet" href="sidebar.css"></head><body>
+<header><div class="logo">⌖</div><div><h1>QA Locator Inspector</h1><p>Locators robustos · v1.2.0</p></div></header><main>
+<section class="toolbar"><button id="pick" class="primary">Selecionar elemento na página</button><button id="stop" class="secondary" disabled>Cancelar seleção</button><p id="status">Pronto. Selecione um elemento.</p></section>
+<section id="empty" class="empty"><b>Nenhum elemento selecionado</b><span>Clique em selecionar e depois no elemento da página. Esc cancela.</span></section>
+<div id="results" hidden>
+<section class="card"><h2>Elemento selecionado <span id="tag"></span></h2><dl id="metadata"></dl><p id="preview"></p><small id="context"></small></section>
+<section class="card"><h2>Análise de estabilidade <span id="risk"></span></h2><div id="warnings"></div><small id="classes"></small></section>
+<section class="card"><h2>Locators gerados</h2><div id="selectors"></div></section>
+<section class="card"><h2>Código de automação</h2><label>Framework<select id="framework"><option value="both">Robot Selenium + Robot Browser + Python</option><option value="selenium">Robot SeleniumLibrary</option><option value="browser">Robot Browser</option><option value="python">Python Selenium + Playwright</option></select></label><div id="snippets"></div></section>
+<section class="card"><h2>Atributos HTML <button id="copy-attrs">Copiar JSON</button></h2><pre id="attributes"></pre></section>
+</div><footer>Processamento local · valide os locators após mudanças na aplicação.</footer></main><script src="sidebar.js"></script></body></html>
